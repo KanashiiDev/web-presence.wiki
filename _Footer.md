@@ -1,0 +1,1 @@
+[← Back to Repository](https://github.com/KanashiiDev/discord-music-rpc) · [Report a Bug](https://github.com/KanashiiDev/discord-music-rpc/issues) · [Help Translate](https://crowdin.com/project/discord-music-rpc)
