@@ -54,7 +54,7 @@ Modern browsers use methods such as freezing background tabs and restricting Jav
 
 Chrome sometimes slows down background tabs. If your site is not updating properly, you can apply advanced settings:
 
-#### Windows
+##### Windows
 
 You can run a pre-made Registry file and restart Chrome.
 [**[Click here to download Registry file]**](https://github.com/KanashiiDev/discord-music-rpc/blob/7c2d3a66ede1fea870ba80c6ecd55f9001c8123f/scripts/chrome-occlusion-disable.reg)
@@ -76,7 +76,7 @@ Stops Chrome from slowing down background tabs. Prevents "window occlusion" from
 
 ---
 
-#### Linux
+##### Linux
 
 > **Note:** If you are using **Chromium** instead of Google Chrome, replace the path with:
 > `/etc/chromium/policies/managed/`
@@ -108,7 +108,7 @@ sudo nano /etc/opt/chrome/policies/managed/background_throttle.json
 
 ---
 
-#### macOS
+##### macOS
 
 1. Open **Terminal** (`Applications → Utilities → Terminal`)
 
