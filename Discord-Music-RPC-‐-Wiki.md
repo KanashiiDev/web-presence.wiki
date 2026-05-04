@@ -1,5 +1,3 @@
-# Discord Music RPC - Wiki
-
 Welcome to the Discord Music RPC wiki. Here you'll find detailed guides and documentation.
 
 ## Pages
