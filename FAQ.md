@@ -1,5 +1,3 @@
-# FAQ
-
 ## Setup & Basic Usage
 
 **Do I need to be logged in to any service?**
