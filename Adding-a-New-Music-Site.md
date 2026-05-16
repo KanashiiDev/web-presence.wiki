@@ -12,16 +12,13 @@ You don't need to write any code. Just follow these steps:
 2. Click **"Add Music Site"**.
 3. On the opened section, click the **"+" icon** next to each required element:
    - Title
-   - Artist
-   - Album Image
-   - (Optional) Time Passed / Duration
+   - (Optional) Artist / Album Image / Time Passed / Duration
 4. In the **"Most Stable Selector"** section, choose the selector that looks the cleanest and most stable.
 5. Click **"Save"** and refresh the page.
 
 ### Notes
 
-- If **"Artist"** or **"Title"** is missing, you can select the same selector for both. The source field will replace the artist field.
-- If the song **"Artist"** and **"Title"** are combined, you can add the same selector to both sections. The application will automatically separate them.
+- If the song **"Artist"** and **"Title"** are combined, you can add the same selector to both sections. The application will automatically separate them (if normalization enabled in extension settings).
 - If only **"Duration"** is available, you can still add it. The app will calculate playback time starting from when the song changes until the full duration is reached.
 - If **"Time Passed"** and **"Duration"** are combined (e.g., `0:12 / 2:20`), you can use the same selector for both.
 - You can add any link you want in the **"Link"** field, or leave it blank. If left blank, the current site's address will be used automatically.
@@ -34,63 +31,109 @@ You don't need to write any code. Just follow these steps:
 
 ## Option 2: UserScript Method
 
-You can add your own custom music parsers directly from the extension using the built-in **UserScript Manager**.
-This allows you to create and manage scripts that extract track data (title, artist, album art, etc.) from any website.
+You can add your own custom music parsers directly from the extension using the built-in **UserScript Manager**. This allows you to create and manage scripts that extract track data (title, artist, album art, etc.) from any website.
 
 ### How to Add a UserScript
 
-1. **Open the Script Manager**
-   - In the extension popup, click **"Open Script Manager"**.
-   - A new window will open showing the list of your current user scripts.
+**1. Open the Script Manager**
+- In the extension popup, click **"Open Script Manager"**.
+- A new window will open showing the list of your current user scripts.
 
-2. **Create a New Script**
-   - Click the **"+ New Script"** button.
-   - Fill in the following fields:
-     - **Script Name** – A friendly name for your parser (e.g. "Spotify Parser").
-     - **Description** – A short note about what the script does.
-     - **Authors** – Comma-separated list of authors (optional).
-     - **Domain** – The website where the script should run (e.g. `musicwebsite.com`).
-     - **URL Pattern(s)** – (Optional) Regex patterns to match specific pages (e.g. `player.*`).
+**2. Create a New Script**
+- Click the **"+ New Script"** button.
+- Fill in the following fields:
+  - **Script Name** – A friendly name for your parser (e.g. "My Music Parser").
+  - **Description** – A short note about what the script does.
+  - **Authors** – Comma-separated list of authors (optional).
+  - **Domain** – The website domain where the script should run (e.g. `musicwebsite.com`). Do not include `https://` or trailing slashes.
+  - **URL Pattern(s)** – (Optional) Regex patterns to restrict the script to specific pages (e.g. `player.*`). Leave as `.*` to match all pages on the domain.
 
-3. **Write the Script Code**
-   - In the code editor, define the required variables:
+**3. Write the Script Code**
+
+The script editor runs your code repeatedly in the background to keep the RPC status up to date. Your job is to **assign values to the required variables** using JavaScript - the engine reads them automatically after each run.
+
+The following variables are **required**:
 
 ```js
-let title = "";
-let artist = "";
-let image = "";
-let source = "";
-let songUrl = "";
-let timePassed = null;
-let duration = null;
+let title = "";       // Song title
+let artist = "";      // Artist name
+let image = "";       // Album art URL (or null)
+let source = "";      // Source label shown in Discord (e.g. "Spotify")
+let songUrl = "";     // Direct URL to the current track
+let timePassed = null; // Current playback position in seconds (or null)
+let duration = null;   // Total track duration in seconds (or null)
 ```
 
-   - These variables are **required** for the Discord RPC to detect and display the music status correctly.
-   - Use JavaScript to fetch these values from the target webpage (supports async functions).
+You can also define these **optional** variables:
 
-4. **Save Your Script**
-   - Once you've filled everything out, click **"Save Script"**.
-   - The new script will appear in your list and can be enabled, edited, exported, or deleted anytime.
+```js
+let isPlaying = false; // Any truthy value indicating active playback; used for cast support
+let buttons = [        // Up to 2 buttons shown in the Discord RPC
+  { link: "https://...", text: "Open Track" },
+  { link: "https://...", text: "View Artist" },
+];
+```
 
-### Optional: Using Custom Settings
+> ⚠️ **Important:** These must be declared with `let` at the top level of your script. The engine reads the variable values directly - do **not** use `return`. Any `return` statement will be ignored.
 
-Each user script can also include **custom settings** that appear in the extension popup.
-This allows your parser to have adjustable options (e.g., toggles, custom text inputs, or selectors).
+A minimal working example:
+```js
+let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
+let artist = document.querySelector(".artist-name")?.textContent?.trim() ?? "";
+let image = document.querySelector(".album-art")?.src ?? null;
+let source = "My Music Site";
+let songUrl = window.location.href;
+let timePassed = null;
+let duration = null;
+let isPlaying = !document.querySelector("audio")?.paused;
+let buttons = [
+  { link: songUrl, text: "Open Track" }
+];
 
-To add them:
+// You can also use async/await to fetch data from an API:
+const response = await fetch("https://api.example.com/now-playing");
+const data = await response.json();
+title = data.title ?? title;
+artist = data.artist ?? artist;
+timePassed = data.position ?? null;
+duration = data.duration ?? null;
+```
 
-1. In the **Script Editor**, scroll to the **"Manage Settings"** section.
-2. Click **"Generate Settings"** to create a new variable.
-3. Fill in:
-   - **Variable Name** – Used in your code (e.g. `mySetting`).
-   - **Label** – Display name shown in the popup.
-   - **Type** – Choose between `text`, `checkbox`, or `select`.
-   - **Default Value** – Starting value.
-4. Click **"Create Setting"** to generate it.
-5. You can later modify it by clicking **"Edit Settings"**.
+**4. Save Your Script**
+- Click **"Save Script"** once you're done.
+- The script will appear in your list and can be enabled, edited, exported, or deleted at any time.
 
 ---
 
+### Optional: Using Custom Settings
+
+Each script can expose **adjustable settings** that appear in the extension popup, such as toggles, text inputs, or dropdowns.
+
+**To create a new setting:**
+1. In the Script Editor, scroll to the **"Manage Settings"** section.
+2. Click **"Generate Settings"**.
+3. Fill in:
+   - **Variable Name** – How you'll reference it in your code (e.g. `showArtist`).
+   - **Label** – Display name shown in the popup.
+   - **Type** – `text`, `checkbox`, or `select`.
+   - **Default Value** – The initial value.
+4. Click **"Create Setting"** - the generated line will appear and can be copied into your script.
+
+In your script code, use it like this:
+
+```js
+const showArtist = await useSetting("showArtist", "Show Artist Name", "checkbox", true);
+
+let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
+let artist = showArtist
+  ? document.querySelector(".artist-name")?.textContent?.trim() ?? ""
+  : "";
+// ...
+```
+
+To modify an existing setting's label or default value, click **"Edit Settings"** in the editor.
+
+---
 ## Option 3: Build Method (Developers)
 
 This method lets you write a JavaScript parser directly into the extension's source code. It's the most powerful approach and gives you access to advanced helper functions not available in the other options.
@@ -173,7 +216,7 @@ fn: async function ({ accessWindow }) {
 },
 ```
 
-> `accessWindow` returns `null` if the property doesn't exist or throws an error — always handle this gracefully.
+> `accessWindow` returns `null` if the property doesn't exist or throws an error - always handle this gracefully.
 
 #### Reading Data from Iframes (iframeFn)
 
@@ -207,7 +250,7 @@ registerParser({
 });
 ```
 
-> `iframeData.lastValidValues` holds the last non-null values for each field — useful as a fallback when data is temporarily unavailable.
+> `iframeData.lastValidValues` holds the last non-null values for each field - useful as a fallback when data is temporarily unavailable.
 
 ---
 
@@ -264,9 +307,7 @@ getImageAll(".playlist-item img");
 
 ### Tips
 
-- Always return at least `title` and `artist` — these are required for the Discord status to display.
-- Set `artist` to `-1` to intentionally hide the artist and show only the `source` label instead.
 - Use `urlPatterns` to prevent your parser from running on pages where it isn't needed.
-- Include `timePassed` and `duration` whenever available — they enable the progress bar and timestamps in Discord.
+- Include `timePassed` and `duration` whenever available - they enable the progress bar and timestamps in Discord.
 - Use your browser's **DevTools** (F12 → Elements tab) to inspect the page and find the right CSS selectors.
 - Discord desktop does **not** show your parser's buttons. To test them, open Discord in a browser on a separate account.
