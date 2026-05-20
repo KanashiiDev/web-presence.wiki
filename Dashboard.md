@@ -100,17 +100,17 @@ Click **Time** or **Songs** in the mode toggle to hide the summary and return to
  
 ---
  
-## Capture / Export (Camera Icon)
+### Capture (Camera Icon)
  
 Inside the Summary view, a **camera icon** appears in the top-right corner. Click it to open the capture menu, which lets you save your summary as a PNG image.
  
-### Layout options
+#### Layout options
 | Option | Description |
 |--------|-------------|
 | **Wide** | Two-column layout (songs left, artists right) — good for sharing |
 | **Tall** | Stacked layout — better for portrait/mobile screenshots |
  
-### Resolution options
+#### Resolution options
 | Option | Width |
 |--------|-------|
 | Small | 1080 px |
@@ -122,12 +122,6 @@ Click **Save** and the image downloads automatically to your device.
  
 > The capture menu closes if you click anywhere outside it.
  
----
- 
-## Empty States
- 
-- If there's **no data** for a period, the chart area shows a message like *"No listening data for this period."* — try navigating to a different month or switching the range.
-- If a particular bar is empty (value = 0) and you click it, the detail panel will show the date but no platform rows.
 ---
  
 ## Quick Reference
