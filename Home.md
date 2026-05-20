@@ -7,5 +7,7 @@ Welcome to the Discord Music RPC wiki. Here you'll find detailed guides and docu
 - [Filter Management](./Filter-Management)
 - [Live Activity Output](./Live-Activity-Output)
 - [Troubleshooting](./Troubleshooting)
+- [Dashboard](./Dashboard)
+- [Extension Settings](./Extension-Settings)
 - [FAQ](./FAQ)
 
