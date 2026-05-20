@@ -14,7 +14,7 @@ Three groups of buttons sit above the chart. Here's what each one does.
  
 ---
  
-## Range Toggle — Week / Month / Year
+### Range Toggle — Week / Month / Year
  
 These three buttons control **how much time the chart covers**.
  
@@ -28,7 +28,7 @@ These three buttons control **how much time the chart covers**.
  
 ---
  
-## Period Navigation [ ← Label → ]
+### Period Navigation [ ← Label → ]
  
 The arrow buttons let you **go back in time** to see older periods.
  
@@ -37,7 +37,7 @@ The arrow buttons let you **go back in time** to see older periods.
 - **Label in the middle** — shows which period you're currently viewing, e.g. `May 2025` or `20 Apr – 26 Apr`
 ---
  
-## Mode Toggle — Summary / Time / Songs
+### Mode Toggle — Summary / Time / Songs
  
 These buttons change **what the chart measures**.
  
@@ -57,7 +57,7 @@ These buttons change **what the chart measures**.
 - **Hover over a bar** — a tooltip pops up showing the exact date and value (e.g. "143 minutes" or "27 songs").
 ---
  
-## Clicking a Bar — Detail Panel
+### Clicking a Bar — Detail Panel
  
 Click any bar to open a **detail panel** below the chart. It shows:
  
@@ -79,7 +79,7 @@ Inside the detail panel, each platform row has a **chevron (v) on the right**. C
 Click the **Summary** button to switch to a full-period overview. The summary shows:
  
 ### Top Songs & Top Artists
-Two columns side by side (or stacked on smaller screens):
+Two columns side by side
  
 - **Top Songs** — your 5 most-played tracks in the current period, ranked by play count
 - **Top Artists** — your 5 most-listened-to artists, ranked by how often you played their songs
