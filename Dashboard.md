@@ -1,5 +1,3 @@
-# Dashboard
- 
 This page covers everything visible on the main dashboard: the **Now Playing card**, **Listening History**, **Stats** **Logs**, **Settings**, and the **layout toggle**.
  
 ---
