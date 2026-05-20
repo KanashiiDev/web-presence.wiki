@@ -1,4 +1,4 @@
-# 📊 Stats
+# Stats
  
 The Stats section shows you a **bar chart of your listening history** — how many minutes you listened or how many songs you played, day by day or month by month. You can also browse a summary of your top songs and artists.
  
