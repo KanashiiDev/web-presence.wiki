@@ -358,7 +358,25 @@ Same as `getImage`, but returns an array of image URLs for all matching elements
 getImageAll(".playlist-item img");
 // → ["cover1.jpg", "cover2.jpg", "cover3.jpg"]
 ```
- 
+
+#### `querySelectorDeep(selector, root?, all?)`
+
+Searches for DOM elements recursively across the regular DOM and all nested Shadow DOM trees.
+
+Useful when working with Web Components or sites that encapsulate elements inside `shadowRoot`, where normal `querySelector()` cannot reach.
+
+| Parameter  | Type                                | Description                                                                             |
+| ---------- | ----------------------------------- | --------------------------------------------------------------------------------------- |
+| `selector` | `string`                            | CSS selector to search for                                                              |
+| `root`     | `Document \| ShadowRoot \| Element` | Root node to start searching from. Defaults to `document`                               |
+| `all`      | `boolean`                           | If `true`, returns all matching elements as an array. Otherwise returns the first match |
+
+```js
+querySelectorDeep(".play-button");
+querySelectorDeep(".track-title", someShadowRoot);
+querySelectorDeep(".menu-item", document, true);
+```
+
 ---
  
 ## Frequently Asked Questions
