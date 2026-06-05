@@ -193,7 +193,188 @@ let source = customLabel;
 **Setting types:** `"text"`, `"checkbox"`, `"select"`
  
 Use the **"Generate Settings"** button in the Script Manager to create these lines automatically.
- 
+
+---
+
+### iframeSelectors
+Some media players run inside iframes. Since functions cannot be serialized in user scripts, `iframeSelectors` allows structured DOM-based extraction that runs inside the iframe context and returns a plain object via `getIframeData()`.
+
+#### Usage
+
+```js
+const iframe = await getIframeData();
+
+let title = getText(".title");
+let playing = iframe?.playing;
+let time = iframe?.currentTime;
+```
+
+##### Iframe Metadata
+
+```json
+{
+  "fields": {
+    "$video": {
+      "type": "video"
+    }
+  }
+}
+```
+
+---
+
+#### Schema
+
+```json
+{
+  "match": ["hostname-fragment"],
+  "fields": {
+    "fieldName": FieldRule
+  }
+}
+```
+
+| Key      | Description                |
+| -------- | -------------------------- |
+| `fields` | Extraction rules per field |
+| `match`  | Optional hostname filter   |
+
+Result is returned as a plain object via `getIframeData()`.
+
+---
+
+#### Field Types
+
+##### Core extraction
+
+* **exists** → boolean presence of element
+* **not** → inverse of exists
+* **text** → textContent of element
+* **attr / aria** → attribute value
+* **src / href** → URL properties
+* **number** → parseFloat(text)
+* **time** → MM:SS / HH:MM:SS → seconds
+* **count** → number of matched elements
+* **classContains** → class check
+* **dataset** → element.dataset[key]
+* **meta** → meta tag content
+
+---
+
+#### Advanced
+
+##### `video`
+
+Returns `getVideoInfo()` output.
+
+```json
+{ "type": "video" }
+```
+
+---
+
+##### `prop`
+
+Reads `window` property (dot path), optionally calling functions.
+
+```json
+{ "type": "prop", "path": "jwplayer.getPosition" }
+```
+
+> Requires `//@world main`
+
+---
+
+##### `or`
+
+Fallback chain (first valid result wins).
+
+```json
+{
+  "type": "or",
+  "rules": [
+    { "type": "prop", "path": "player.time" },
+    { "type": "text", "selector": ".time" }
+  ]
+}
+```
+
+---
+
+#### Special Field: `$video`
+
+```json
+{
+  "fields": {
+    "$video": { "type": "video" }
+  }
+}
+```
+
+* Injects full video metadata
+* Can be overridden by custom fields
+
+---
+
+#### Standard Output Fields
+
+These are recognized by the extension:
+
+| Field         | Type    |
+| ------------- | ------- |
+| `playing`     | boolean |
+| `paused`      | boolean |
+| `currentTime` | number  |
+| `duration`    | number  |
+
+---
+
+#### Behavior
+
+* If iframe matches → rules executed
+* If no match or no result → `null`
+* Output is a plain object merged from all fields
+* `$video` can be partially overridden
+
+---
+
+#### Minimal Examples
+
+##### Video iframe
+
+```json
+{ "fields": { "$video": { "type": "video" } } }
+```
+
+#### Simple play detection
+
+```json
+{
+  "fields": {
+    "playing": {
+      "type": "exists",
+      "selector": ".playing"
+    }
+  }
+}
+```
+
+#### API + fallback chain
+
+```json
+{
+  "fields": {
+    "currentTime": {
+      "type": "or",
+      "rules": [
+        { "type": "prop", "path": "player.getTime" },
+        { "type": "text", "selector": ".time" }
+      ]
+    }
+  }
+}
+```
+
 ---
  
 ## Option 3 - Build Method (Developers)
