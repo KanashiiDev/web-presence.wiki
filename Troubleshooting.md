@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> If your issue is related to a specific activity, please submit it to the [activity repository](https://github.com/KanashiiDev/discord-music-rpc-activities).
+
 ## Activity Not Showing in Discord?
 
 - Desktop app is running in system tray
