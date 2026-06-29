@@ -70,6 +70,90 @@ If you leave the pattern field blank (or type `.*`), it matches all pages on the
 
 ---
 
+
+## Supported Selector Capabilities
+
+The selector system supports the following CSS selector strategies:
+ 
+<details>
+<summary>Show</summary>
+
+- **ID selectors**
+  ```css
+  #id 
+  ```
+
+* **Class selectors**
+
+  ```css
+  .class
+  .class1.class2
+  ```
+
+* **Tag selectors**
+
+  ```css
+  div
+  button
+  ```
+
+* **Attribute selectors**
+
+  ```css
+  [data-testid="button"]
+  [class*="button"]
+  [data-testid^="submit"]
+  [href$=".pdf"]
+  ```
+
+* **Partial class matching**
+
+  ```css
+  .product-card_
+  .title_
+  ```
+
+* **Hierarchical selectors**
+
+  ```css
+  A > B
+  A B
+  A > B > C
+  ```
+
+* **Sibling selectors**
+
+  ```css
+  A + B
+  A ~ B
+  ```
+
+* **Hybrid selectors**
+
+  ```css
+  #main > .item
+  [data-testid="card"] .title
+  .product-card_ > .title_
+  ```
+
+* **Context-aware selectors**
+
+  ```css
+  header > .search-input
+  footer > .search-input
+  ```
+
+* **Position-based selectors**
+
+  ```css
+  A:nth-child(n)
+  A:nth-of-type(n)
+  ```
+---
+</details>
+
+---
+
 ## Option 1 - UI Method (No Code)
 
 The fastest way. You select elements on the page by clicking them; no code is required.
@@ -86,7 +170,7 @@ The fastest way. You select elements on the page by clicking them; no code is re
 - **Time Passed** _(optional)_ - current playback position
 - **Duration** _(optional)_ - total track duration
 - **Source** _(optional)_ - the label to be displayed on Discord
-- **Is Playing** _(optional)_ - an element that is only present when music is playing
+- **Play Status** _(optional)_ - an element that is only present when music is playing; used for cast support
 
 4. Select the selector in the **"Most Stable Selector"** section.
 5. Check the **Domain** field:
