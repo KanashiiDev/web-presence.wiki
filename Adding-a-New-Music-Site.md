@@ -170,7 +170,7 @@ The fastest way. You select elements on the page by clicking them; no code is re
 - **Time Passed** _(optional)_ - current playback position
 - **Duration** _(optional)_ - total track duration
 - **Source** _(optional)_ - the label to be displayed on Discord
-- **Play Status** _(optional)_ - an element that is only present when music is playing; used for cast support
+- **Play Status** _(optional)_ - an element or attribute that is only present when music is playing; used for cast support
 
 4. Select the selector in the **"Most Stable Selector"** section.
 5. Check the **Domain** field:
