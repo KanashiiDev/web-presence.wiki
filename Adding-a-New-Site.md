@@ -225,7 +225,7 @@ let title = ""; // Song title
 let artist = ""; // Artist name
 let image = ""; // Album art URL (or null)
 let source = ""; // Label to show on Discord (e.g., "My Radio")
-let songUrl = ""; // Direct URL of the current track
+let link = ""; // Direct URL of the current track
 let timePassed = null; // Playback position in seconds (or null)
 let duration = null; // Total track duration in seconds (or null)
 ```
@@ -281,7 +281,7 @@ let title = "";
 let artist = "";
 let image = null;
 let source = "My Music Site";
-let songUrl = window.location.href;
+let link = window.location.href;
 let timePassed = null;
 let duration = null;
 
@@ -662,7 +662,7 @@ registerParser({
       timePassed: getText(".time-display-played"),
       duration: getText(".time-display-total"),
       source: "Example",
-      songUrl: "https://example.com/song",
+      link: "https://example.com/song",
       isPlaying: Boolean(document.querySelector("#pauseSongButton")),
       buttons: [{ text: "Listen Along", link: "https://example.com/song" }],
     };
