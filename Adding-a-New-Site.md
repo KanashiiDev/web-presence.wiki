@@ -1,4 +1,4 @@
-This guide explains how to create **parsers** that extract song information (title, artist, album art, duration) from any music website and display it on Discord.
+This guide explains how to create **parsers** that extract song information (title, artist, album art, duration) from any website and display it on Discord.
 
 ---
 
