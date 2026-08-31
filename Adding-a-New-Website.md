@@ -57,7 +57,6 @@ If you want to restrict your parser to specific pages, you use URL patterns. The
 .*              →  all pages (default)
 track/.*        →  only paths containing /track/
 album/.*        →  only paths containing /album/
-
 ```
 
 To use multiple patterns, separate them with a comma:
@@ -70,17 +69,16 @@ If you leave the pattern field blank (or type `.*`), it matches all pages on the
 
 ---
 
-
 ## Supported Selector Capabilities
 
 The selector system supports the following CSS selector strategies:
- 
+
 <details>
 <summary>Show</summary>
 
 - **ID selectors**
   ```css
-  #id 
+  #id
   ```
 
 * **Class selectors**
@@ -149,8 +147,87 @@ The selector system supports the following CSS selector strategies:
   A:nth-child(n)
   A:nth-of-type(n)
   ```
----
+
 </details>
+
+---
+
+## Selector Flags
+
+Selectors can be extended with flags to control which parts of a matched element are used for text or image extraction.
+
+These flags are appended directly to any selector string and are stripped before the selector is passed to the DOM query engine.
+
+#### `[ignore="selector"]`
+
+Removes matching child elements before reading text content. Can be chained or comma-separated.
+
+**When to use:** The target element contains extra text (badges, labels, tooltips) that pollutes the value you want.
+
+```js
+".title[ignore='.feat']";
+// <div class="title">Blinding Lights <span class="feat">feat. X</span></div>
+// → "Blinding Lights"
+
+".title[ignore='.feat,.remix']"; // comma-separated
+".title[ignore='.feat'][ignore='.remix']"; // chained — same result
+```
+
+---
+
+#### `[only="selector"]`
+
+Narrows the target to a specific child element after the root is found.
+
+**When to use:** The target container holds multiple pieces of text but you only want one specific part.
+
+```js
+".player[only='.track-name']";
+// <div class="player"><span class="track-name">Starboy</span><span class="artist">...</span></div>
+// → "Starboy"
+```
+
+> If the child is not found, the original matched element is used as fallback.
+
+---
+
+#### `[parent]` / `[parent="N"]`
+
+Traverses N levels up from the matched element before reading. Defaults to 1.
+
+**When to use:** You can only target a child element but the value or image you need lives on a parent.
+
+```js
+".ep-num[parent]"; // 1 level up
+'.ep-num[parent="3"]'; // 3 levels up
+".thumb[parent]"; // gets background-image from parent wrapper
+```
+
+---
+
+#### `[strip="pattern"]`
+
+Removes a pattern from the extracted string. Use `/pattern/flags` syntax for regex, plain string for literal replacement.
+
+**When to use:** The extracted text has a consistent prefix, suffix, or wrapper you want to discard.
+
+```js
+'.ep[strip="/^[\\s\\-]+/"]'; // "- Episode 1" → "Episode 1"
+'.ep[strip="/\\s*\\(dub\\)/i"]'; // "One Piece (Dub)" → "One Piece"
+'.ep[strip="Episode "]'; // "Episode 5" → "5"
+```
+
+---
+
+### Combining flags
+
+All flags can be combined in any order. Execution is always: `[parent]` → `[only]` → `[ignore]` → `[strip]` → `transform`.
+
+```js
+'.ep-num[parent="2"][ignore=".badge"][strip="/^[\\s\\-]+/"]';
+'.player[only=".title"][ignore="a"][strip="Episode "]';
+'.thumb[parent][only="picture"]';
+```
 
 ---
 
@@ -160,8 +237,8 @@ The fastest way. You select elements on the page by clicking them; no code is re
 
 ### Steps
 
-1. Open the music site in your browser.
-2. Click the extension icon and press the **"Add Music Site"** button.
+1. Open the website in your browser.
+2. Click the extension icon and press the **"Add Site"** button.
 3. In the panel that opens, click the **"+"** icon for each field, then click the corresponding element on the page:
 
 - **Title** _(required)_ - song title
@@ -170,7 +247,7 @@ The fastest way. You select elements on the page by clicking them; no code is re
 - **Time Passed** _(optional)_ - current playback position
 - **Duration** _(optional)_ - total track duration
 - **Source** _(optional)_ - the label to be displayed on Discord
-- **Play Status** _(optional)_ - an element or attribute that is only present when music is playing; used for cast support
+- **Play Status** _(optional)_ - an element or attribute that is only present when media is playing; used for cast support
 
 4. Select the selector in the **"Most Stable Selector"** section.
 5. Check the **Domain** field:
@@ -205,7 +282,7 @@ You can write a custom JavaScript parser with the built-in UserScript Manager to
 2. Click **"+ New Script"**.
 3. Fill in the fields:
 
-- **Script Name** - name of the parser (e.g., `My Music Parser`)
+- **Script Name** - name of the parser (e.g., `My Media Parser`)
 - **Description** - A brief note about the target website (optional)
 - **Authors** - comma-separated author names (optional)
 - **Domain(s)** - comma-separated list of domains where the script runs (e.g., `example.com` or `example.com,example2.com`)
@@ -233,13 +310,48 @@ let duration = null; // Total track duration in seconds (or null)
 ### Optional Variables
 
 ```js
-let isPlaying = false; // Whether music is currently playing (for cast support)
+let isPlaying = false; // Whether media is currently playing (for cast support)
 let buttons = [
   // Maximum 2 buttons shown on Discord RPC
   { link: "https://...", text: "Open Track" },
   { link: "https://...", text: "View Artist" },
 ];
 ```
+
+### Hiding the Artist Field
+
+If a site does not have an artist (e.g. a radio station or a podcast), set `artist` to `"-1"` instead of leaving it empty. This tells the extension to intentionally hide the artist field on Discord rather than falling back to a placeholder.
+
+```js
+let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
+let artist = "-1"; // No artist — hide the field on Discord
+let source = "My Radio";
+```
+
+> Leaving `artist` as `""` may cause the source name to be shown in its place depending on settings. Use `"-1"` when you want the field to be completely absent.
+
+### Clearing the Activity
+
+Call `clearActivity()` inside your script when you want to remove the Discord status immediately — without waiting for the next polling cycle.
+
+```js
+const isPlaying = Boolean(document.querySelector(".player--active"));
+
+if (!isPlaying) {
+  clearActivity(); // Remove Discord status right away
+  return;
+}
+
+let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
+let artist = document.querySelector(".artist-name")?.textContent?.trim() ?? "";
+```
+
+Use `clearActivity()` when you know the status should be gone — for example when playback stops, an ad starts, or the player becomes inactive. A bare `return` without `clearActivity()` leaves the current status visible until the next update cycle.
+
+| Situation                        | What to use                                          |
+| -------------------------------- | ---------------------------------------------------- |
+| Playback stopped / ad playing    | `clearActivity()` — remove immediately               |
+| DOM not ready yet, still loading | `return` — keep current status, try again next cycle |
 
 ### Minimal Example
 
@@ -256,7 +368,7 @@ let artist = document.querySelector(".artist-name")?.textContent?.trim() ?? "";
 let image = document.querySelector(".album-art")?.src ?? null;
 
 // Label to display on Discord
-let source = "My Music Site";
+let source = "My Media Site";
 
 // URL of the current page
 let songUrl = window.location.href;
@@ -265,7 +377,7 @@ let songUrl = window.location.href;
 let timePassed = null;
 let duration = null;
 
-// If the audio element is not paused, music is playing
+// If the audio element is not paused, media is playing
 let isPlaying = !document.querySelector("audio")?.paused;
 
 // Button to display on Discord
@@ -280,7 +392,7 @@ Some sites provide song information through an API rather than in the DOM. In th
 let title = "";
 let artist = "";
 let image = null;
-let source = "My Music Site";
+let source = "My Media Site";
 let link = window.location.href;
 let timePassed = null;
 let duration = null;
@@ -302,8 +414,8 @@ You can add settings that appear in the extension popup (toggle, text input, dro
 
 ```js
 // Define settings that the user can change from the popup
-const showArtist = await useSetting("showArtist", "Show Artist Name", "checkbox", true);
-const customLabel = await useSetting("customLabel", "Source Label", "text", "My Station");
+const showArtist = await useSetting("showArtist", { en: "Show Artist Name" }, "checkbox", true);
+const customLabel = await useSetting("customLabel", { en: "Source Label" }, "text", "My Station");
 
 let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
 
@@ -316,6 +428,8 @@ let source = customLabel;
 **Setting types:** `"text"`, `"checkbox"`, `"select"`
 
 Use the **"Generate Settings"** button in the Script Manager to automatically create these lines.
+
+> If you only need data from an iframe (title, playback status, timing), `getIframeData()` is the simpler choice. Use `iframeSelectors` when you need structured field extraction, multiple field types, or fallback logic.
 
 ### iframeSelectors
 
@@ -634,7 +748,7 @@ You add the parser directly into the extension's source code. This is the most p
 
 ### Step 1 - Create the Parser File
 
-In the project folder, go to the `extension/parsers/` directory and create a new `.js` file named after the site (e.g., `myMusicSite.js`).
+In the project folder, go to the `extension/parsers/` directory and create a new `.js` file named after the site (e.g., `myMediaSite.js`).
 
 ### Step 2 - Register the Parser
 
@@ -647,7 +761,7 @@ registerParser({
 
   // Optional
   homepage: "https://example.com",
-  description: "Parser for Example Music.",
+  description: "Parser for Example Media.",
   authors: ["yourName"],
   authorsLinks: ["https://github.com/yourName"],
   tags: ["rock", "community"],
@@ -670,7 +784,12 @@ registerParser({
 });
 ```
 
-### Advanced: Custom Settings (useSetting)
+### Advanced Features
+
+<details>
+<summary>Show</summary>
+
+### Custom Settings (useSetting)
 
 ```js
 fn: async function ({ useSetting }) {
@@ -688,7 +807,7 @@ fn: async function ({ useSetting }) {
 
 ```
 
-### Advanced: Reading Page JavaScript Variables (accessWindow)
+### Reading Page JavaScript Variables (accessWindow)
 
 Some sites store track data in JavaScript variables instead of the DOM. You can read them using `accessWindow`:
 
@@ -707,7 +826,7 @@ fn: async function ({ accessWindow }) {
 
 > `accessWindow` returns `null` if the property does not exist or throws an error. Always keep this in mind.
 
-### Advanced: Reading Data from Iframe (iframeFn)
+### Reading Data from Iframe (iframeFn)
 
 If the player runs inside an iframe, you can extract data from there using `iframeFn`:
 
@@ -742,7 +861,59 @@ registerParser({
 });
 ```
 
-> `iframeData.lastValidValues` holds the latest valid values for each field. Use it as a fallback when data is temporarily unavailable.
+> `iframeData.lastValidValues` holds the last non-null, non-empty value returned for each field. Use it as a fallback when the iframe temporarily loses data — for example during a track transition or a brief loading state.
+
+### Hiding the Artist Field
+
+Return `"-1"` as the `artist` value when the site has no artist concept (radio stations, podcasts, ambient streams). This suppresses the artist field on Discord entirely instead of showing a placeholder.
+
+```js
+fn: async function () {
+  return {
+    title: getText(".track-title"),
+    artist: "-1", // No artist — field is hidden on Discord
+    source: "My Radio",
+  };
+},
+```
+
+> Returning `artist: ""` may display the source name in the artist field depending on the user's settings. Use `"-1"` when the field should be completely absent.
+
+### Clearing the Activity
+
+The `fn` function receives a `clearActivity` helper that immediately removes the Discord status. Use it when a condition means nothing should be shown — rather than returning stale or incomplete data.
+
+```js
+fn: async function ({ clearActivity }) {
+  // Remove status immediately when the player is inactive
+  if (!document.querySelector(".player--active")) {
+    return clearActivity();
+  }
+
+  // Remove status during ads
+  if (document.querySelector(".ad-overlay")) {
+    return clearActivity();
+  }
+
+  return {
+    title: getText(".now-playing-title"),
+    artist: getText(".now-playing-artist"),
+    source: "Example",
+  };
+},
+```
+
+`clearActivity()` is different from returning `null` or `undefined`:
+
+| Return value               | Meaning           | Discord status                          |
+| -------------------------- | ----------------- | --------------------------------------- |
+| `return clearActivity()`   | Actively clear    | Removed immediately                     |
+| `return null` / `return`   | No data yet, wait | Current status kept, retried next cycle |
+| `return { title, artist }` | Update with data  | Updated                                 |
+
+</details>
+
+---
 
 ### Helper Functions
 
@@ -850,12 +1021,12 @@ The Discord desktop application does not show buttons. To test them, log into Di
 
 **What does `isPlaying` do?**
 
-It controls cast support. Return `true` if music is actively playing, and `false` when paused or stopped.
+It controls cast support. Return `true` if media is actively playing, and `false` when paused or stopped.
 
 ```js
 // From audio element
 let isPlaying = !document.querySelector("audio")?.paused;
 
-// From visible pause button (if the pause button is visible, music is playing)
+// From visible pause button (if the pause button is visible, media is playing)
 let isPlaying = Boolean(document.querySelector(".pause-button"));
 ```
