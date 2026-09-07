@@ -9,7 +9,7 @@
 - The music tab is not minimized
 - **"Share my activity"** is enabled in Discord:
   - User Settings (gear icon) → Activity Privacy → Toggle on
-- If Discord runs as administrator, run Discord Music RPC as administrator too
+- If Discord runs as administrator, run Web Presence as administrator too
 - Check logs for errors:
   - **Server logs:** Tray app → "Open logs" (Debug section)
   - **Extension logs:** Extension popup → Settings → Toggle "Activate Debug Mode" → Check browser console
@@ -17,7 +17,7 @@
 
 ## Browser Related Issues
 
-Modern browsers use methods such as freezing background tabs and restricting JavaScript to save resources. This can cause issues with RPC updates.
+Modern browsers use methods such as freezing background tabs and restricting JavaScript to save resources. This can cause issues with rich presence updates.
 
 ### Chrome
 
@@ -49,7 +49,7 @@ Modern browsers use methods such as freezing background tabs and restricting Jav
    Always keep these sites active
    ```
 
-3. Add your music site.
+3. Add your website.
 
 ---
 
