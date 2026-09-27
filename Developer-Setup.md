@@ -144,3 +144,39 @@ npm install
 
 - **`npm run prepare-release`**<br>
   Builds extensions and prepares release files.
+
+
+## Built With
+
+### Core Framework
+
+- **[Electron](https://github.com/electron/electron)** - Cross-platform desktop application framework
+- **[Electron Builder](https://github.com/electron-userland/electron-builder)** - Complete solution for packaging and distributing Electron applications
+
+### System & Services
+
+- **[Node.js](https://nodejs.org/)** - JavaScript runtime powering the backend services and build tooling
+- **[Express](https://github.com/expressjs/express)** - Lightweight web server used for local RPC and extension communication
+- **[cors](https://github.com/expressjs/cors)** - Middleware for enabling Cross-Origin Resource Sharing
+- **[electron-updater](https://github.com/electron-userland/electron-builder/tree/master/packages/electron-updater)** - Auto-update solution for Electron applications
+- **[electron-log](https://github.com/megahertz/electron-log)** - Persistent logging for Electron applications
+- **[simple-json-db](https://github.com/nmaggioni/Simple-JSONdb)** - Lightweight JSON-based local storage for configuration and state
+
+### Discord Integration
+
+- **[@xhayper/discord-rpc](https://github.com/xhayper/discord-rpc)** - Discord Rich Presence client implementation
+
+### UI Components
+
+- **[CodeMirror](https://github.com/codemirror/codemirror5)** - In-browser code editor for advanced scripting
+- **[SimpleBar](https://github.com/Grsmto/simplebar)** - Custom, cross-browser scrollbars
+- **[Flatpickr](https://github.com/flatpickr/flatpickr)** - Lightweight date and time picker
+
+### Build & Packaging
+
+- **[Archiver](https://github.com/archiverjs/node-archiver)** - ZIP archive generation
+- **[PostCSS](https://github.com/postcss/postcss)** & **[Autoprefixer](https://github.com/postcss/autoprefixer)** - CSS processing and automatic vendor prefixing
+- **[Acorn](https://github.com/acornjs/acorn)** - JavaScript parser
+- **[Pako](https://github.com/nodeca/pako)** - High-performance compression library
+
+---
