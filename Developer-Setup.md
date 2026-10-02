@@ -1,4 +1,5 @@
 ## Setup
+
 ```bash
 git clone https://github.com/KanashiiDev/discord-music-rpc.git
 cd discord-music-rpc
@@ -127,24 +128,25 @@ npm install
 - **`npm run clean`**<br>
   Removes build artifacts from `dist/` folder.
 
-* **`npm run lint`**<br>
+- **`npm run lint`**<br>
   Runs ESLint across the entire project to detect code quality issues.
 
-* **`npm run lint:fix`**<br>
+- **`npm run lint:fix`**<br>
   Automatically fixes ESLint issues where possible.
 
-* **`npm run lint:strict`**<br>
+- **`npm run lint:strict`**<br>
   Runs ESLint and fails if **any warnings** are found.
 
-* **`npm run prettier:check`**<br>
+- **`npm run prettier:check`**<br>
   Checks code formatting using Prettier without making changes.
 
-* **`npm run prettier:write`**<br>
+- **`npm run prettier:write`**<br>
   Formats all supported files using Prettier.
 
 - **`npm run prepare-release`**<br>
   Builds extensions and prepares release files.
 
+---
 
 ## Built With
 

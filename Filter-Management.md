@@ -1,4 +1,4 @@
-The Filter system allows you to block or replace songs. You can create filters that apply to specific parsers or all parsers at once.
+The Filter system allows you to block or replace songs. You can create filters that apply to specific activities or all activities at once.
 
 **To access:** Settings (in popup) → **Manage Filters**
 
@@ -13,7 +13,7 @@ Prevent songs from being displayed. When a song matches your filter criteria, it
 Modify song information before sending to Discord. You can change the artist name, title, or both when a song matches your criteria.
 
 ---
- 
+
 ## Creating a Filter
 
 ### Step 1: Open the Filter Form
@@ -36,11 +36,11 @@ Modify song information before sending to Discord. You can change the artist nam
 **Quick Fill Option:**
 Click **"Fill with Current Song"** to automatically populate the form with the currently playing song.
 
-### Step 4: Select Parsers
+### Step 4: Select Activities
 
-- Choose which parsers this filter applies to by toggling the switches
-- Enable **"Applies to All Parsers"** to apply the filter universally
-- When "All Parsers" is enabled, individual parser selections are disabled
+- Choose which activities this filter applies to by toggling the switches
+- Enable **"Select All"** to apply the filter universally
+- When "All Activities" is enabled, individual activity selections are disabled
 
 ### Step 5: Save the Filter
 
@@ -54,11 +54,10 @@ Click **"Fill with Current Song"** to automatically populate the form with the c
 For faster blocking, use the **"Block Current Song"** button at the top of the filter section:
 
 - Instantly blocks the currently playing song
-- The song is automatically added to an existing block filter for that parser, or creates a new one if needed
+- The song is automatically added to an existing block filter for that activity, or creates a new one if needed
 - No need to open the filter form
 
 ---
-
 
 ## Filter Matching Rules
 
