@@ -1,7 +1,9 @@
 You add the activity directly into the extension's source code. This is the most powerful option and provides access to all advanced features.
 
+> [!NOTE]
 > In code, an activity is defined with `registerParser`, and the files live in the `extension/parsers/` directory. "Parser" and "activity" refer to the same thing.
 
+> [!NOTE]
 > Before you start, read [Domain Matching and URL Patterns](Adding-a-New-Website#domain-matching).
 
 ---
@@ -18,16 +20,6 @@ registerParser({
   domain: "example.com", // or "*.example.com" or ["site.com", "app.site.com"]
   title: "Example",
   category: "platform", // "radio" | "platform" | "aggregator"
-
-  // Optional
-  homepage: "https://example.com",
-  description: "Activity for Example Media.",
-  authors: ["yourName"],
-  authorsLinks: ["https://github.com/yourName"],
-  tags: ["rock", "community"],
-  urlPatterns: [/.*/],
-  mode: "listen", // "listen" | "watch"
-
   fn: async function ({ accessWindow, useSetting, iframeData }) {
     return {
       title: getText(".now-playing-title"), // song title
@@ -41,15 +33,36 @@ registerParser({
       buttons: [{ text: "Listen Along", link: "https://example.com/song" }],
     };
   },
+
+  // Optional
+  homepage: "https://example.com",
+  description: "Activity for Example Media.",
+  authors: ["yourName"],
+  authorsLinks: ["https://github.com/yourName"],
+  tags: ["rock", "community"],
+  urlPatterns: [/.*/],
+  mode: "listen", // "listen" | "watch"
 });
 ```
+
+`category` and `mode` appear in the extension popup controls, where they are used for filtering and grouping activities.
+
+> [!NOTE]
+> `getText`, `getImage` and the other helpers are shared with the UserScript Method. See [Helper Functions](Selectors-and-Helpers#helper-functions) for the full reference, and [Selectors](Selectors-and-Helpers#selectors) / [Selector Flags](Selectors-and-Helpers#selector-flags) for the selector syntax.
+
+## Step 3 - Build and Test
+
+Build the extension and load it in your browser:
+
+```bash
+npm run build:chrome    # or: npm run build:firefox
+```
+
+Then load the built extension as an unpacked (Chrome) or temporary (Firefox) extension. See [Developer Setup](Developer-Setup) for all build commands.
 
 ---
 
 ## Advanced Features
-
-<details>
-<summary>Show advanced features</summary>
 
 ### Custom Settings (useSetting)
 
@@ -63,7 +76,9 @@ fn: async function ({ useSetting }) {
   ]);
 
   return {
-    source: showArtist ? customLabel : "",
+    title: getText(".now-playing-title"),
+    artist: showArtist ? getText(".now-playing-artist") : "",
+    source: customLabel,
   };
 },
 ```
@@ -84,11 +99,12 @@ fn: async function ({ accessWindow }) {
 },
 ```
 
-> `accessWindow` returns `null` if the property does not exist or throws an error. Always keep this in mind.
+> [!NOTE]
+> `accessWindow` returns `null` if the property does not exist or throws an error. Always handle that case.
 
-### Reading Data from Iframe (iframeFn)
+### Reading Data from an Iframe (iframeFn)
 
-If the player runs inside an iframe, you can extract data from there using `iframeFn`:
+If the player runs inside an iframe, you can extract data from there using `iframeFn`. List the iframe's origins in `iframeOrigins` so the extension knows which iframes to read from:
 
 ```js
 registerParser({
@@ -103,8 +119,8 @@ registerParser({
     return {
       title: iframeData.title,
       isPlaying: iframeData.isPlaying,
-      timePassed: String(iframeData.currentTime),
-      duration: String(iframeData.duration),
+      timePassed: iframeData.currentTime,
+      duration: iframeData.duration,
     };
   },
 
@@ -121,11 +137,12 @@ registerParser({
 });
 ```
 
+> [!TIP]
 > `iframeData.lastValidValues` holds the last non-null, non-empty value returned for each field. Use it as a fallback when the iframe temporarily loses data, for example during a track transition or a brief loading state.
 
 ### Hiding the Artist Field
 
-Return `"-1"` as the `artist` value when the site has no artist concept (radio stations, podcasts, ambient streams). This suppresses the artist field on Discord entirely instead of showing a placeholder. It works the same way as in the [UserScript Method](UserScript-Method#hiding-the-artist-field).
+Return `"-1"` as the `artist` value when the site has no artist concept (radio stations, podcasts, ambient streams). This hides the artist field on Discord. If you leave `artist` empty, the extension switches to this mode automatically, but `"-1"` makes your intent explicit.
 
 ```js
 fn: async function () {
@@ -137,9 +154,11 @@ fn: async function () {
 },
 ```
 
+See [Hiding the Artist Field](Selectors-and-Helpers#hiding-the-artist-field) for details.
+
 ### Clearing the Activity
 
-The `fn` function receives a `clearActivity` helper that immediately removes the Discord status. Use it when a condition means nothing should be shown, rather than returning stale or incomplete data. The behavior matches the [UserScript Method](UserScript-Method#clearing-the-activity).
+The `fn` function receives a `clearActivity` helper that immediately removes the Discord status. Use it when a condition means nothing should be shown, rather than returning stale or incomplete data.
 
 ```js
 fn: async function ({ clearActivity }) {
@@ -169,75 +188,8 @@ fn: async function ({ clearActivity }) {
 | `return null` / `return`   | No data yet, wait | Current status kept, retried next cycle |
 | `return { title, artist }` | Update with data  | Updated                                 |
 
-</details>
+See [Clearing the Activity](Selectors-and-Helpers#clearing-the-activity) for the comparison with the UserScript Method.
 
 ---
 
-## Helper Functions
-
-`getText`, `getTextAll`, `getImage` and `getImageAll` support all selector types listed in the [Selector Reference](UI-Method#selector-reference) and all [Selector Flags](UI-Method#selector-flags).
-
-### `getText(selector, options?)`
-
-Reads text content or an attribute from a DOM element.
-
-| Parameter           | Type       | Description                                                |
-| ------------------- | ---------- | ---------------------------------------------------------- |
-| `selector`          | `string`   | CSS selector (e.g., `".now-playing-title"`)                |
-| `options.attr`      | `string`   | Read attribute instead of text (e.g., `"href"`, `"title"`) |
-| `options.transform` | `function` | Function that modifies the result before returning it      |
-| `options.root`      | `Element`  | Search within a specific element instead of the whole page |
-
-```js
-getText(".now-playing-title");
-getText(".song-link", { attr: "href" });
-getText(".song-link", { attr: "href", transform: (v) => v.replace(/^\//, "") });
-```
-
-### `getImage(selector, root?)`
-
-Extracts an image URL from a DOM element.
-
-**Search priority:** direct `<img>` src → CSS `background-image` → first child `<img>` src
-
-```js
-getImage(".album-cover img");
-getImage(".hero-banner"); // works with background-image too
-getImage(".track-card"); // also checks the first child img
-```
-
-### `getTextAll(selector, options?)`
-
-Same as `getText`, but returns an array for all matching elements.
-
-```js
-getTextAll(".track-list .title");
-// → ["Song 1", "Song 2", "Song 3"]
-```
-
-### `getImageAll(selector, root?)`
-
-Same as `getImage`, but returns an array of image URLs for all matching elements.
-
-```js
-getImageAll(".playlist-item img");
-// → ["cover1.jpg", "cover2.jpg", "cover3.jpg"]
-```
-
-### `querySelectorDeep(selector, root?, all?)`
-
-Searches for elements in the normal DOM and all nested Shadow DOM trees.
-
-Standard `querySelector()` cannot reach inside Web Components or sites that encapsulate elements within a `shadowRoot`; this function solves that problem.
-
-| Parameter  | Type                              | Description                                                                              |
-| ---------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
-| `selector` | `string`                          | CSS selector to search for                                                               |
-| `root`     | `Document - ShadowRoot - Element` | Root node to start searching. Default: `document`                                        |
-| `all`      | `boolean`                         | If `true`, returns all matching elements as an array. Otherwise, returns the first match |
-
-```js
-querySelectorDeep(".play-button");
-querySelectorDeep(".track-title", someShadowRoot);
-querySelectorDeep(".menu-item", document, true);
-```
+Don't need to modify the extension's source? See the [UserScript Method](UserScript-Method).

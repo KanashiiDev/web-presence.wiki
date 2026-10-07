@@ -1,5 +1,6 @@
-You can write a custom JavaScript activity with the built-in UserScript Manager to access the page's DOM and make API calls.
+You can write a custom JavaScript activity with the built-in Script Manager to access the page's DOM and make API calls.
 
+> [!NOTE]
 > Before you start, read [Domain Matching and URL Patterns](Adding-a-New-Website#domain-matching).
 
 ---
@@ -11,7 +12,7 @@ You can write a custom JavaScript activity with the built-in UserScript Manager 
 3. Fill in the fields:
 
 - **Script Name** - name of the activity (e.g., `My Media Site`)
-- **Description** - A brief note about the target website (optional)
+- **Description** - a brief note about the target website (optional)
 - **Authors** - comma-separated author names (optional)
 - **Domain(s)** - comma-separated list of domains where the script runs (e.g., `example.com` or `example.com,example2.com`)
 - **URL Pattern(s)** - comma-separated regex patterns for matching URLs (e.g., `player.*` or `player.*,.song.*`). Use `.*` for all pages.
@@ -40,13 +41,15 @@ let duration = null; // Total track duration in seconds (or null)
 ## Optional Variables
 
 ```js
-let isPlaying = false; // Whether media is currently playing (for cast support)
+let isPlaying = false; // Whether media is currently playing (used for cast support)
 let buttons = [
   // Maximum 2 buttons shown on Discord RPC
   { link: "https://...", text: "Open Track" },
   { link: "https://...", text: "View Artist" },
 ];
 ```
+
+`isPlaying` is used for [cast support](FAQ#what-is-cast-support).
 
 ---
 
@@ -55,10 +58,10 @@ let buttons = [
 The example below shows what a basic activity looks like. Each line explains what is being done:
 
 ```js
-// Get song title from page; returns empty string if not found
+// Get the song title from the page; returns an empty string if not found
 let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
 
-// Get artist name
+// Get the artist name
 let artist = document.querySelector(".artist-name")?.textContent?.trim() ?? "";
 
 // Get the URL of the album art image
@@ -68,7 +71,7 @@ let image = document.querySelector(".album-art")?.src ?? null;
 let source = "My Media Site";
 
 // URL of the current page
-let songUrl = window.location.href;
+let link = window.location.href;
 
 // Playback position and duration: fill if available on your site, otherwise leave null
 let timePassed = null;
@@ -78,14 +81,14 @@ let duration = null;
 let isPlaying = !document.querySelector("audio")?.paused;
 
 // Button to display on Discord
-let buttons = [{ link: songUrl, text: "Open Track" }];
+let buttons = [{ link: link, text: "Open Track" }];
 ```
 
 ---
 
 ## Helper Functions (Optional)
 
-You can use the same helper functions as the [Build Method](Build-Method#helper-functions) (`getText`, `getTextAll`, `getImage`, `getImageAll`) instead of writing `document.querySelector` yourself. They support all selector types and flags from the [Selector Reference](UI-Method#selector-reference).
+Instead of writing `document.querySelector` yourself, you can use the built-in helpers: `getText`, `getTextAll`, `getImage`, `getImageAll` and `querySelectorDeep` (for Shadow DOM). They support all selector types and flags.
 
 ```js
 let title = getText(".track-title[ignore='.feat']");
@@ -93,11 +96,13 @@ let artist = getText(".artist-name");
 let image = getImage(".album-art");
 ```
 
+For the full list of parameters and examples, see [Helper Functions](Selectors-and-Helpers#helper-functions). For selector syntax and flags, see [Selectors](Selectors-and-Helpers#selectors) and [Selector Flags](Selectors-and-Helpers#selector-flags).
+
 ---
 
 ## Hiding the Artist Field
 
-If a site does not have an artist (e.g. a radio station or a podcast), set `artist` to `"-1"` instead of leaving it empty. This tells the extension to intentionally hide the artist field on Discord rather than falling back to a placeholder.
+If a site does not have an artist (e.g., a radio station or a podcast), set `artist` to `"-1"`. This tells the extension to intentionally hide the artist field on Discord. If you leave `artist` empty, the extension switches to this mode automatically, but `"-1"` makes your intent explicit.
 
 ```js
 let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
@@ -105,7 +110,7 @@ let artist = "-1"; // No artist, hide the field on Discord
 let source = "My Radio";
 ```
 
-> Leaving `artist` as `""` may cause the source name to be shown in its place depending on settings. Use `"-1"` when you want the field to be completely absent.
+See [Hiding the Artist Field](Selectors-and-Helpers#hiding-the-artist-field) for details.
 
 ---
 
@@ -114,9 +119,9 @@ let source = "My Radio";
 Call `clearActivity()` inside your script when you want to remove the Discord status immediately, without waiting for the next polling cycle.
 
 ```js
-const isPlaying = Boolean(document.querySelector(".player--active"));
+const playerActive = Boolean(document.querySelector(".player--active"));
 
-if (!isPlaying) {
+if (!playerActive) {
   clearActivity(); // Remove Discord status right away
   return;
 }
@@ -125,12 +130,12 @@ let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
 let artist = document.querySelector(".artist-name")?.textContent?.trim() ?? "";
 ```
 
-Use `clearActivity()` when you know the status should be gone, for example when playback stops, an ad starts, or the player becomes inactive. A bare `return` without `clearActivity()` leaves the current status visible until the next update cycle.
+| Situation                        | What to use                                         |
+| -------------------------------- | --------------------------------------------------- |
+| Playback stopped / ad playing    | `clearActivity()`: remove immediately               |
+| DOM not ready yet, still loading | `return`: keep current status, try again next cycle |
 
-| Situation                        | What to use                                          |
-| -------------------------------- | ---------------------------------------------------- |
-| Playback stopped / ad playing    | `clearActivity()`: remove immediately                |
-| DOM not ready yet, still loading | `return`: keep current status, try again next cycle  |
+A bare `return` without `clearActivity()` leaves the current status visible until the next update cycle. See [Clearing the Activity](Selectors-and-Helpers#clearing-the-activity) for details.
 
 ---
 
@@ -168,6 +173,10 @@ You can add settings that appear in the extension popup (toggle, text input, dro
 // Define settings that the user can change from the popup
 const showArtist = await useSetting("showArtist", { en: "Show Artist Name" }, "checkbox", true);
 const customLabel = await useSetting("customLabel", { en: "Source Label" }, "text", "My Station");
+const quality = await useSetting("quality", { en: "Stream Quality" }, "select", [
+  { value: "high", label: { en: "High" }, selected: true },
+  { value: "medium", label: { en: "Medium" } },
+]);
 
 let title = document.querySelector(".track-title")?.textContent?.trim() ?? "";
 
@@ -179,20 +188,58 @@ let source = customLabel;
 
 **Setting types:** `"text"`, `"checkbox"`, `"select"`
 
-Use the **"Generate Settings"** button in the Script Manager to automatically create these lines.
+> [!TIP]
+> Use the **"Generate Settings"** button in the Script Manager to create these lines automatically.
 
 ---
 
 ## iframeSelectors
 
-> If you only need data from an iframe (title, playback status, timing), `getIframeData()` is the simpler choice. Use `iframeSelectors` when you need structured field extraction, multiple field types, or fallback logic.
+Some media players run inside an iframe, where your normal script code cannot read the page. `iframeSelectors` lets you describe what to read from the iframe, and your script then receives the result.
 
-Some media players run inside an iframe. Since functions cannot be serialized in UserScripts, `iframeSelectors` provides a structured DOM-based extraction system that runs inside the iframe context and returns a plain object through `getIframeData()`.
+> [!NOTE]
+> If you only need basic data from an iframe (title, playback status, timing), `getIframeData()` alone is the simpler choice. Use `iframeSelectors` when you need structured field extraction, multiple field types, or fallback logic.
+
+### How It Works
+
+1. **Define** the fields you want in the `iframeSelectors` JSON, in the script's edit screen in the Script Manager.
+2. The extension runs those rules **inside the iframe** and collects the values. The rules are plain JSON rather than functions, so each field uses one of the built-in [field types](#field-types-and-parameters) such as `text` or `attr`.
+3. **Read** the result in your script with `await getIframeData()`. It returns an object with the same field names you defined.
+
+### Example
+
+1. In the edit screen, define the fields:
+
+```json
+{
+  "fields": {
+    "title": {
+      "type": "text",
+      "selector": ".custom-track-title"
+    },
+    "playing": {
+      "type": "exists",
+      "selector": ".player--active"
+    }
+  }
+}
+```
+
+2. In your script, read them:
+
+```js
+const iframe = await getIframeData();
+
+let title = iframe?.title ?? "";
+let isPlaying = Boolean(iframe?.playing);
+```
+
+### Video Status and the `$video` Key
 
 > [!IMPORTANT]
-> If you use `iframeSelectors`, the **Auto Detect Video Status** option will be **ignored** due to technical limitations and to avoid data conflicts.
+> If you use `iframeSelectors`, the **Auto Detect Video Status** option (in the script's edit screen) is **ignored** to avoid data conflicts.
 >
-> If you still want to use the auto-detection engine, you must explicitly include the `$video` macro key inside your `fields` object:
+> To keep using auto-detection, add the special `$video` key to your `fields` object:
 >
 > ```json
 > {
@@ -208,22 +255,14 @@ Some media players run inside an iframe. Since functions cannot be serialized in
 > }
 > ```
 
-### Usage
-
-```js
-const iframe = await getIframeData();
-
-const title = getText(".title");
-const playing = iframe?.playing;
-const time = iframe?.currentTime;
-```
-
-### Field Types & Parameters
+### Field Types and Parameters
 
 <details>
 <summary>Show field types</summary>
 
 #### `video`
+
+**Parameters:** none
 
 Returns `{ duration, currentTime, paused }` from the video element on the page.
 
@@ -272,7 +311,7 @@ Returns `true` if no matching element exists; otherwise `false`.
 Extracts `textContent` from an element.
 
 - Default: `trim: true`
-- Set `trim: false` to preserve original spacing
+- Set `trim: false` to preserve the original spacing
 
 ```json
 {
@@ -344,7 +383,7 @@ Parses `textContent` using `parseFloat()`.
 
 Returns:
 
-- `number` if valid
+- a `number` if valid
 - `null` otherwise
 
 ```json
@@ -378,7 +417,7 @@ Invalid values return `null`, including:
 
 **Parameters:** `selector`, `class`
 
-Checks if element contains required CSS classes.
+Checks whether the element has the required CSS classes.
 
 - string → single class check
 - array → all classes must exist
@@ -409,12 +448,7 @@ Returns `element.dataset[key]`.
 
 **Parameters:** `name`
 
-Reads a meta tag by `name` or `property` and returns its `content`.
-
-- `<meta name="">`
-- `<meta property="">`
-
-Returns `content`.
+Reads a meta tag by `name` or `property` and returns its `content`. Works with both `<meta name="">` and `<meta property="">`.
 
 ```json
 {
@@ -425,11 +459,9 @@ Returns `content`.
 
 #### `count`
 
-Returns the number of matching elements:
+**Parameters:** `selector`
 
-```js
-document.querySelectorAll(selector).length;
-```
+Returns the number of elements that match the selector.
 
 ```json
 {
@@ -450,7 +482,8 @@ A value is considered valid if it is:
 - not `undefined`
 - not an empty string (`""`)
 
-> ⚠️ `0` and `false` are treated as valid values and will stop evaluation.
+> [!WARNING]
+> `0` and `false` are treated as valid values and will stop evaluation.
 
 If no rule returns a valid value, the result is `null`.
 
@@ -474,16 +507,16 @@ If no rule returns a valid value, the result is `null`.
 
 **Parameters:** `path`
 
-Resolves a value from the global `window` object using dot-notation path traversal.
+Resolves a value from the global `window` object using a dot-notation path.
 
 If any part of the path is missing, the result is `null`.
 
 If the resolved value is a function, it is executed immediately:
 
 - without arguments
-- without preserving `this` context
+- without preserving the `this` context
 
-If function execution throws an error, the result is `null`.
+If the function throws an error, the result is `null`.
 
 ```json
 {

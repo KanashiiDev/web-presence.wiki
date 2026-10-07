@@ -5,19 +5,19 @@
 - [Troubleshooting](Troubleshooting)
 - [Troubleshooting (Linux)](Troubleshooting-Linux)
 
-**Using the App**
+**Using the Extension**
 
-- [Dashboard](Dashboard)
 - [Extension Settings](Extension-Settings)
 - [Filter Management](Filter-Management)
 - [Live Activity Output](Live-Activity-Output)
 
 **Adding a Website**
 
-- [Overview](Adding-a-New-Website)
+- [Adding a New Website](Adding-a-New-Website)
 - [UI Method](UI-Method)
 - [UserScript Method](UserScript-Method)
 - [Build Method](Build-Method)
+- [Selectors and Helpers](Selectors-and-Helpers)
 
 **Development**
 

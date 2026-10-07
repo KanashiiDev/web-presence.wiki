@@ -1,6 +1,6 @@
-This guide explains how to add support for a website by creating an **activity** that extracts song information (title, artist, album art, duration) from the page and displays it on Discord.
+This guide explains how to add support for a website by creating an **activity**: a set of rules that extracts song information (title, artist, album art, duration) from the page and displays it on Discord.
 
-> **For developers:** In code, an activity is defined by a _parser_ (`registerParser`, `extension/parsers/`). The two terms mean the same thing. This wiki uses "activity" everywhere except in code.
+> In code, an activity is called a **parser**, and a script written in the Script Manager is a **UserScript activity**. All of these are the same thing from the user's point of view.
 
 ---
 
@@ -8,7 +8,7 @@ This guide explains how to add support for a website by creating an **activity**
 
 | Method                              | Requires Code? | When to use?                                                                       |
 | ----------------------------------- | -------------- | ---------------------------------------------------------------------------------- |
-| **[UI (Popup)](UI-Method)**         | No             | If you want a quick setup and point-and-click configuration is enough for the site |
+| **[UI Method](UI-Method)**          | No             | If you want a quick setup and point-and-click configuration is enough for the site |
 | **[UserScript](UserScript-Method)** | Yes (JS)       | If you know JavaScript and the UI Method isn't enough for the site                 |
 | **[Build Method](Build-Method)**    | Yes (JS)       | If you're a developer and want to add a built-in website                           |
 
@@ -18,11 +18,11 @@ Not sure where to start? Read the two sections below first, then pick a method. 
 
 ## Domain Matching
 
-You determine which pages the activity will run on using the domain. It is important to understand this before moving on to setup.
+The domain determines which websites the activity runs on. It is important to understand this before moving on to setup.
 
 ### Exact Match
 
-The activity will only run on the exact domain you specify.
+The activity only runs on the exact domain you specify.
 
 ```
 example.com   →   only runs on example.com
@@ -30,7 +30,7 @@ example.com   →   only runs on example.com
 
 ### Wildcard Match
 
-You can cover all subdomains of a domain by adding `*.`. But beware: the root domain is **not** included.
+You can cover all subdomains of a domain by adding `*.`. Note that the root domain is **not** included.
 
 ```
 *.example.com   →   runs on subdomains like player.example.com, app.example.com
@@ -38,6 +38,9 @@ You can cover all subdomains of a domain by adding `*.`. But beware: the root do
 ```
 
 This is useful for sites where every user or page has its own subdomain.
+
+> [!TIP]
+> To cover both the root domain and all subdomains, list both: `example.com, *.example.com`
 
 ### Multiple Domains
 
@@ -57,12 +60,12 @@ domain: ["site.com", "app.site.com"];
 
 ## URL Patterns
 
-If you want to restrict your activity to specific pages, you use URL patterns. These are regexes matched against the page path.
+If you want to restrict your activity to specific pages, use URL patterns. These are regular expressions (regex) matched against the page path. A leading `/` is optional, so `track/.*` and `/track/.*` behave the same.
 
 ```
 .*              →  all pages (default)
-track/.*        →  only paths containing /track/
-album/.*        →  only paths containing /album/
+track/.*        →  track pages (e.g. /track/123)
+album/.*        →  album pages (e.g. /album/456)
 ```
 
 To use multiple patterns, separate them with a comma:

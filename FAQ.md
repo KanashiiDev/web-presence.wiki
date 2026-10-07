@@ -10,7 +10,7 @@ No. The desktop app is required to communicate with Discord. Both the browser ex
 
 **Which version of Discord does it support?**
 
-Only the stable release version of Discord is supported. Discord Canary and PTB are not officially supported.
+Only the stable release of Discord is supported. Discord Canary and PTB are not officially supported. On Linux, your Discord installation type (Native, Snap, Flatpak) also matters. See [Discord Installation Types](Troubleshooting-Linux#discord-installation-types).
 
 **Can I use it on mobile?**
 
@@ -32,6 +32,10 @@ Yes. The project is fully open-source (MIT License) and can be reviewed by anyon
 
 The extension requires permissions for tab access, iframe detection, and playback state detection. These are essential for the extension to function and are not used for any other purpose.
 
+**Is this against Discord's Terms of Service?**
+
+No. Web Presence uses the official Discord Rich Presence API, which is provided by Discord for exactly this purpose.
+
 ---
 
 ## Discord Status
@@ -46,25 +50,17 @@ This is intended behavior. Web Presence clears the activity when music or video 
 
 ---
 
-## General
-
-**Is this against Discord's Terms of Service?**
-
-No. Web Presence uses the official Discord Rich Presence API, which is provided by Discord for exactly this purpose.
-
----
-
 ## Adding a Website
 
 These questions are about [adding a new website](Adding-a-New-Website).
 
 **My activity only works on one subdomain, I want it to work on all of them.**
 
-Change the domain to `*.example.com`. This matches all subdomains (like `app.example.com`, `player.example.com`), but the root domain `example.com` is not included. See [Domain Matching](Adding-a-New-Website#domain-matching).
+Change the domain to `*.example.com`. This matches all subdomains (like `app.example.com`, `player.example.com`), but the root domain `example.com` is not included. To cover both, use `example.com, *.example.com`. See [Domain Matching](Adding-a-New-Website#domain-matching).
 
 **The site uses different layouts based on the URL. How do I handle this?**
 
-Use the [UserScript Method](UserScript-Method) or the [Build Method](Build-Method) and check the URL path inside the code:
+Use the [UserScript Method](UserScript-Method) and check the URL path inside the code:
 
 ```js
 const path = window.location.pathname;
@@ -85,11 +81,15 @@ Make sure the values are numbers in seconds or strings in `"m:ss"` format (e.g.,
 
 **My activity runs on pages where it shouldn't.**
 
-Restrict it using [URL patterns](Adding-a-New-Website#url-patterns). For example, `player.*` only matches paths starting with `/player`. You can combine multiple patterns with a comma: `track/.*, album/.*`
+Restrict it using [URL patterns](Adding-a-New-Website#url-patterns). For example, `player.*` matches player pages (like `/player/123`). You can combine multiple patterns with a comma: `track/.*, album/.*`
+
+**What is cast support?**
+
+Normally, an activity stays alive while the tab is playing audio. When you cast media to another device, the tab itself is silent, so the activity would be closed. Cast support is a fallback that keeps the activity alive regardless of the tab's audio. It relies on the `isPlaying` value (or the **Play Status** field in the UI Method).
 
 **What does `isPlaying` do?**
 
-It controls cast support. Return `true` if media is actively playing, and `false` when paused or stopped.
+It tells Web Presence whether media is actively playing, which cast support uses to keep the activity alive. Return `true` if media is playing, and `false` when paused or stopped.
 
 ```js
 // From audio element

@@ -1,18 +1,20 @@
 ## Setup
 
+You need [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) (which includes npm).
+
 ```bash
-git clone https://github.com/KanashiiDev/discord-music-rpc.git
-cd discord-music-rpc
+git clone https://github.com/KanashiiDev/web-presence.git
+cd web-presence
 npm install
 ```
 
-- **Start backend server**
+- **Start the backend server**
 
   ```bash
   npm start
   ```
 
-- **Start Electron app**
+- **Start the Electron app**
 
   ```bash
   npm run start:app
@@ -24,127 +26,90 @@ npm install
 
 ### Start & Development
 
-- **`npm start`**<br>
-  Starts the Node.js backend server.
-
-- **`npm run start:app`**<br>
-  Launches the Electron application for desktop testing.
+| Command             | What it does                                          |
+| ------------------- | ----------------------------------------------------- |
+| `npm start`         | Starts the Node.js backend server                     |
+| `npm run start:app` | Launches the Electron application for desktop testing |
 
 ---
 
-### Application Build
+### Desktop App Build
 
 #### Windows
 
-- **`npm run build:win`**<br>
-  Builds a Windows 64-bit installer.
+| Command             | What it does                      |
+| ------------------- | --------------------------------- |
+| `npm run build:win` | Builds a Windows 64-bit installer |
 
 #### macOS
 
-- **`npm run build:mac`**<br>
-  Builds macOS app (Intel 64-bit).
-
-- **`npm run build:mac:arm64`**<br>
-  Builds macOS app (Apple Silicon).
-
-- **`npm run build:mac:all`**<br>
-  Builds both Intel and Apple Silicon versions.
-
-- **`npm run build:mac:universal`**<br>
-  Builds a universal macOS binary.
+| Command                       | What it does                         |
+| ----------------------------- | ------------------------------------ |
+| `npm run build:mac`           | Builds the macOS app (Intel 64-bit)  |
+| `npm run build:mac:arm64`     | Builds the macOS app (Apple Silicon) |
+| `npm run build:mac:all`       | Builds both Intel and Apple Silicon  |
+| `npm run build:mac:universal` | Builds a universal macOS binary      |
 
 #### Linux
 
-- **`npm run build:linux`**<br>
-  Builds Linux app (64-bit, all formats).
+| Command                     | What it does                               |
+| --------------------------- | ------------------------------------------ |
+| `npm run build:linux`       | Builds the Linux app (64-bit, all formats) |
+| `npm run build:linux:arm64` | Builds the Linux app (ARM64)               |
+| `npm run build:linux:all`   | Builds both x64 and ARM64 versions         |
 
-- **`npm run build:linux:arm64`**<br>
-  Builds Linux app (ARM64).
+#### Linux-Specific Formats
 
-- **`npm run build:linux:all`**<br>
-  Builds both x64 and ARM64 versions.
+Each format also has `:arm64` and `:all` variants (e.g., `build:deb:arm64`, `build:deb:all`).
 
-#### Linux Specific Formats
+| Command                  | What it does                       |
+| ------------------------ | ---------------------------------- |
+| `npm run build:appImage` | Builds AppImage                    |
+| `npm run build:deb`      | Builds DEB package (Debian/Ubuntu) |
+| `npm run build:rpm`      | Builds RPM package (Fedora/RHEL)   |
 
-- **`npm run build:appImage`** / **`:arm64`** / **`:all`**<br>
-  Builds AppImage format.
-
-- **`npm run build:deb`** / **`:arm64`** / **`:all`**<br>
-  Builds DEB package (Debian/Ubuntu).
-
-- **`npm run build:rpm`** / **`:arm64`** / **`:all`**<br>
-  Builds RPM package (Fedora/RHEL).
-
-- `npm run build:ubuntu` = `build:deb`
-- `npm run build:debian` = `build:deb`
-- `npm run build:fedora` = `build:rpm`
+Aliases: `build:ubuntu` and `build:debian` run `build:deb`; `build:fedora` runs `build:rpm`.
 
 ---
 
 ### Browser Extension Build
 
-- **`npm run build:chrome`**<br>
-  Builds the Chrome extension.
-
-- **`npm run build:firefox`**<br>
-  Builds the Firefox extension.
-
-- **`npm run build:extensions`**<br>
-  Builds both Chrome and Firefox extensions.
-
----
+| Command                    | What it does                              |
+| -------------------------- | ----------------------------------------- |
+| `npm run build:chrome`     | Builds the Chrome extension               |
+| `npm run build:firefox`    | Builds the Firefox extension              |
+| `npm run build:extensions` | Builds both Chrome and Firefox extensions |
 
 ### Browser Extension Packaging (ZIP)
 
-- **`npm run pack:chrome`**<br>
-  Packages Chrome extension as ZIP.
-
-- **`npm run pack:firefox`**<br>
-  Packages Firefox extension as ZIP.
-
-- **`npm run pack:extensions`**<br>
-  Packages both Chrome and Firefox extensions.
-
----
+| Command                   | What it does                          |
+| ------------------------- | ------------------------------------- |
+| `npm run pack:chrome`     | Packages the Chrome extension as ZIP  |
+| `npm run pack:firefox`    | Packages the Firefox extension as ZIP |
+| `npm run pack:extensions` | Packages both extensions              |
 
 ### Combined Build & Package
 
-- **`npm run build-and-pack`**<br>
-  Builds and packages both Chrome and Firefox extensions.
-
-- **`npm run build-and-pack:chrome`**<br>
-  Builds and packages Chrome extension only.
-
-- **`npm run build-and-pack:firefox`**<br>
-  Builds and packages Firefox extension only.
+| Command                          | What it does                                           |
+| -------------------------------- | ------------------------------------------------------ |
+| `npm run build-and-pack`         | Builds and packages both Chrome and Firefox extensions |
+| `npm run build-and-pack:chrome`  | Builds and packages the Chrome extension only          |
+| `npm run build-and-pack:firefox` | Builds and packages the Firefox extension only         |
 
 ---
 
 ### Additional Commands
 
-- **`npm run pack`**<br>
-  Creates an unpacked Electron application directory (no installer).
-
-- **`npm run clean`**<br>
-  Removes build artifacts from `dist/` folder.
-
-- **`npm run lint`**<br>
-  Runs ESLint across the entire project to detect code quality issues.
-
-- **`npm run lint:fix`**<br>
-  Automatically fixes ESLint issues where possible.
-
-- **`npm run lint:strict`**<br>
-  Runs ESLint and fails if **any warnings** are found.
-
-- **`npm run prettier:check`**<br>
-  Checks code formatting using Prettier without making changes.
-
-- **`npm run prettier:write`**<br>
-  Formats all supported files using Prettier.
-
-- **`npm run prepare-release`**<br>
-  Builds extensions and prepares release files.
+| Command                   | What it does                                                        |
+| ------------------------- | ------------------------------------------------------------------- |
+| `npm run pack`            | Creates an unpacked Electron application directory (no installer)   |
+| `npm run clean`           | Removes build artifacts from the `dist/` folder                     |
+| `npm run lint`            | Runs ESLint across the entire project to detect code quality issues |
+| `npm run lint:fix`        | Automatically fixes ESLint issues where possible                    |
+| `npm run lint:strict`     | Runs ESLint and fails if **any warnings** are found                 |
+| `npm run prettier:check`  | Checks code formatting using Prettier without making changes        |
+| `npm run prettier:write`  | Formats all supported files using Prettier                          |
+| `npm run prepare-release` | Builds extensions and prepares release files                        |
 
 ---
 
@@ -180,5 +145,3 @@ npm install
 - **[PostCSS](https://github.com/postcss/postcss)** & **[Autoprefixer](https://github.com/postcss/autoprefixer)** - CSS processing and automatic vendor prefixing
 - **[Acorn](https://github.com/acornjs/acorn)** - JavaScript parser
 - **[Pako](https://github.com/nodeca/pako)** - High-performance compression library
-
----

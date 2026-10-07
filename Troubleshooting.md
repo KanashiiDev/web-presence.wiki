@@ -1,22 +1,27 @@
 > [!IMPORTANT]
-> If your issue is related to a specific activity, please submit it to the [activity repository](https://github.com/KanashiiDev/discord-music-rpc-activities).
+> If your issue is related to a specific activity, please submit it to the [activity repository](https://github.com/KanashiiDev/web-presence-activities).
 
 ## Activity Not Showing in Discord?
 
-Using Linux? See [Troubleshooting (Linux)](Troubleshooting-Linux) for tray, IPC and distro specific fixes.
+Using Linux? See [Troubleshooting (Linux)](Troubleshooting-Linux) for tray, IPC and distro-specific fixes.
 
-- Desktop app is running in system tray
-- Website is supported and extension is enabled
-- A song is actually playing (not paused or muted)
-- The music tab is not minimized
-- **"Share my activity"** is enabled in Discord:
-  - User Settings (gear icon) → Activity Privacy → Toggle on
-- If Discord runs as administrator, run Web Presence as administrator too
-- Check logs for errors:
-  - **Server logs:** Tray app → "Open logs" (Debug section)
-  - **Extension logs:** Extension popup → Settings → Toggle "Activate Debug Mode" → Check browser console
+Check the following:
 
-## Browser Related Issues
+- The desktop app is running in the system tray.
+- The website is supported and the extension is enabled.
+- Media is actually playing (not paused or muted).
+- The music tab is not minimized.
+- **"Share my activity"** is enabled in Discord: User Settings (gear icon) → Activity Privacy → toggle on.
+- If Discord runs as administrator, run Web Presence as administrator too.
+
+If it still doesn't work, check the logs:
+
+- **Desktop app logs:** Tray icon → Debug → "Open logs"
+- **Extension logs:** Extension popup → Settings → toggle **Activate Debug Mode** → check the browser console
+
+---
+
+## Browser-Related Issues
 
 Modern browsers use methods such as freezing background tabs and restricting JavaScript to save resources. This can cause issues with rich presence updates.
 
@@ -26,42 +31,47 @@ Modern browsers use methods such as freezing background tabs and restricting Jav
 
 1. Open:
 
-   ```
-   chrome://settings/performance
-   ```
+```
+chrome://settings/performance
+```
 
-2. Turn **OFF "Memory Saver"**
-
-3. Turn **OFF "Energy Saver"**
+2. Turn **OFF "Memory Saver"**.
+3. Turn **OFF "Energy Saver"**.
 
 ---
 
-#### Add Site Exception
+#### Add a Site Exception
 
 1. Open:
 
-   ```
-   chrome://settings/performance
-   ```
+```
+chrome://settings/performance
+```
 
 2. Click **"Add"** next to:
 
-   ```
-   Always keep these sites active
-   ```
+```
+Always keep these sites active
+```
 
-3. Add your website.
+3. Enter the address of your music site (e.g. `music.example.com`).
 
 ---
 
-#### Disable Background Throttling & Window Occlusion
+#### Disable Background Throttling and Window Occlusion
 
-Chrome sometimes slows down background tabs. If your site is not updating properly, you can apply advanced settings:
+Chrome sometimes slows down background tabs. If your site is not updating properly, you can apply advanced settings.
+
+These settings do two things:
+
+- Stop Chrome from slowing down background tabs.
+- Prevent "window occlusion" from pausing tabs when they are hidden.
 
 ##### Windows
 
-You can run a pre-made Registry file and restart Chrome.
-[**[Click here to download Registry file]**](https://github.com/KanashiiDev/discord-music-rpc/blob/7c2d3a66ede1fea870ba80c6ecd55f9001c8123f/scripts/chrome-occlusion-disable.reg)
+Run a pre-made Registry file and restart Chrome.
+
+[**[Click here to download the Registry file]**](https://github.com/KanashiiDev/web-presence/blob/7c2d3a66ede1fea870ba80c6ecd55f9001c8123f/scripts/chrome-occlusion-disable.reg)
 
 This file sets the following registry keys:
 
@@ -75,15 +85,12 @@ This file sets the following registry keys:
 "WindowOcclusionEnabled"=dword:0
 ```
 
-What this does:
-Stops Chrome from slowing down background tabs. Prevents "window occlusion" from pausing tabs when they're hidden.
-
 ---
 
 ##### Linux
 
-> **Note:** If you are using **Chromium** instead of Google Chrome, replace the path with:
-> `/etc/chromium/policies/managed/`
+> [!NOTE]
+> If you are using **Chromium** instead of Google Chrome, replace the path with `/etc/chromium/policies/managed/`.
 
 1. Open the terminal (Ctrl+Alt+T on most distributions).
 2. Create the managed policies folder if it doesn't exist:
@@ -107,15 +114,14 @@ sudo nano /etc/opt/chrome/policies/managed/background_throttle.json
 }
 ```
 
-5. Save the file (`Ctrl+O` in nano) and exit (`Ctrl+X`).
+5. Save the file (`Ctrl+O`, then `Enter`) and exit (`Ctrl+X`).
 6. Restart Chrome.
 
 ---
 
 ##### macOS
 
-1. Open **Terminal** (`Applications → Utilities → Terminal`)
-
+1. Open **Terminal** (`Applications → Utilities → Terminal`).
 2. Create the managed policies folder if it doesn't exist:
 
 ```bash
@@ -144,58 +150,51 @@ sudo nano "/Library/Managed Preferences/com.google.Chrome.plist"
 </plist>
 ```
 
-5. Save the file (`Ctrl+O` in nano) and exit (`Ctrl+X`).
-
+5. Save the file (`Ctrl+O`, then `Enter`) and exit (`Ctrl+X`).
 6. Restart Chrome.
 
-> **Note:** If policies are not applying, try placing the file in the user-specific folder instead:
-> `/Library/Managed Preferences/<your_username>/com.google.Chrome.plist`
+> [!NOTE]
+> If the policies are not applied, try placing the file in the user-specific folder instead: `/Library/Managed Preferences/<your_username>/com.google.Chrome.plist`
 
 ---
 
-## Firefox
+### Firefox
 
-### About Config Method
+#### Option 1: about:config
 
 1. Open:
 
-   ```
-   about:config
-   ```
+```
+about:config
+```
 
-2. Click **Accept the Risk**
+2. Click **Accept the Risk**.
+3. Search for the following preferences and set them to **false**:
 
-3. Search and set the following values to **false**:
+```
+dom.suspend_inactive.enabled
+widget.windows.window_occlusion_tracking.enabled
+widget.windows.window_occlusion_tracking_display_state.enabled
+widget.windows.window_occlusion_tracking_session_lock.enabled
+```
 
-   ```
-   dom.suspend_inactive.enabled
-   widget.windows.window_occlusion_tracking.enabled
-   widget.windows.window_occlusion_tracking_display_state.enabled
-   widget.windows.window_occlusion_tracking_session_lock.enabled
-   ```
+4. Search for the following preferences and set them to **0**:
 
-4. Search and set the following values to **0**:
-
-   ```
-   dom.min_background_timeout_value
-   dom.timeout.background_throttling_max_budget
-   dom.min_background_timeout_value_without_budget_throttling
-   ```
+```
+dom.min_background_timeout_value
+dom.timeout.background_throttling_max_budget
+dom.min_background_timeout_value_without_budget_throttling
+```
 
 ---
 
-### Performance Settings
+#### Option 2: Performance Settings
 
 1. Open:
 
-   ```
-   about:preferences
-   ```
+```
+about:preferences
+```
 
-2. Scroll to **Performance**
-
-3. Uncheck:
-
-   ```
-   Use recommended performance settings
-   ```
+2. Scroll to **Performance**.
+3. Uncheck **Use recommended performance settings**.

@@ -1,16 +1,19 @@
-The Filter system allows you to block or replace songs. You can create filters that apply to specific activities or all activities at once.
+The Filter system allows you to block or replace activities. You can create filters that apply to specific activities or all activities at once.
 
 **To access:** Settings (in popup) → **Manage Filters**
+
+> [!NOTE]
+> On this page, "activity" means the item Discord is showing, such as the song currently playing. When you select activities for a filter, you choose which website activities the filter applies to.
 
 ## Filter Types
 
 ### Block Filters
 
-Prevent songs from being displayed. When a song matches your filter criteria, it will be ignored.
+Prevent activities from being displayed. When an activity matches your filter criteria, it will be ignored.
 
 ### Replace Filters
 
-Modify song information before sending to Discord. You can change the artist name, title, or both when a song matches your criteria.
+Modify activity information before sending it to Discord. You can change the artist name, title, or both when an activity matches your criteria.
 
 ---
 
@@ -18,44 +21,43 @@ Modify song information before sending to Discord. You can change the artist nam
 
 ### Step 1: Open the Filter Form
 
-- Click the **"+ Add New Filter"** button
-- The form will expand, showing all available options
+- Click the **"+ Add New Filter"** button.
+- The form expands and shows all available options.
 
 ### Step 2: Choose Filter Mode
 
-- **Block** – Prevents matching songs from being displayed
-- **Replace** – Modifies song information before sending to Discord
+- **Block** - Prevents matching activities from being displayed
+- **Replace** - Modifies activity information before sending it to Discord
 
-### Step 3: Add Song Entries
+### Step 3: Add Activity Entries
 
-- Enter the **Artist** and/or **Title** you want to filter
-- Leave either field empty to match any value (wildcard)
-- For Replace mode, specify the replacement artist/title
-- Click **"Add Entry"** to add multiple songs to the same filter
+- Enter the **Artist** and/or **Title** you want to filter.
+- Leave either field empty to match any value (wildcard).
+- For Replace mode, specify the replacement artist/title.
+- Click **"Add Entry"** to add multiple entries to the same filter.
 
-**Quick Fill Option:**
-Click **"Fill with Current Song"** to automatically populate the form with the currently playing song.
+**Quick Fill Option:** Click **"Fill with Current Activity"** to automatically populate the form with the currently playing activity.
 
 ### Step 4: Select Activities
 
-- Choose which activities this filter applies to by toggling the switches
-- Enable **"Select All"** to apply the filter universally
-- When "All Activities" is enabled, individual activity selections are disabled
+- Choose which activities this filter applies to by toggling the switches.
+- Enable **"Select All"** to apply the filter universally.
+- When "All Activities" is enabled, individual activity selections are disabled.
 
 ### Step 5: Save the Filter
 
-- Click **"Save"** to create your filter
-- Click **"Cancel"** to discard changes
+- Click **"Save"** to create your filter.
+- Click **"Cancel"** to discard changes.
 
 ---
 
-## Quick Block Current Song
+## Quick Block Current Activity
 
-For faster blocking, use the **"Block Current Song"** button at the top of the filter section:
+For faster blocking, use the **"Block Current Activity"** button at the top of the filter section:
 
-- Instantly blocks the currently playing song
-- The song is automatically added to an existing block filter for that activity, or creates a new one if needed
-- No need to open the filter form
+- Instantly blocks the currently playing activity.
+- The activity is automatically added to an existing block filter for that activity, or a new one is created if needed.
+- There's no need to open the filter form.
 
 ---
 
