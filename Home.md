@@ -17,7 +17,6 @@ Welcome to the Web Presence wiki. Here you'll find detailed guides and documenta
 - [Adding a New Website](Adding-a-New-Website): Overview, domain matching and URL patterns
 - [UI Method](UI-Method): Point-and-click setup, no code
 - [UserScript Method](UserScript-Method): Custom JavaScript activities
-- [Build Method](Build-Method): Built-in activities for developers
 - [Selectors and Helpers](Selectors-and-Helpers): Selector syntax, flags, helper functions and common behaviors shared by all methods
 
 ## Development

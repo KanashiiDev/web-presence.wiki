@@ -1,4 +1,4 @@
-Shared reference for all three ways of adding an activity: [UI Method](UI-Method), [UserScript Method](UserScript-Method) and [Build Method](Build-Method).
+Shared reference for adding an activity: [UI Method](UI-Method) and [UserScript Method](UserScript-Method).
 
 ## Contents
 
@@ -12,12 +12,12 @@ Shared reference for all three ways of adding an activity: [UI Method](UI-Method
 
 ## Availability
 
-| Feature                                            | UI  | UserScript | Build |
-| -------------------------------------------------- | :-: | :--------: | :---: |
-| Selector types and flags                           | ✅  |     ✅     |  ✅   |
-| `getText`, `getTextAll`, `getImage`, `getImageAll` | ❌  |     ✅     |  ✅   |
-| `querySelectorDeep`                                | ❌  |     ✅     |  ✅   |
-| `clearActivity()`                                  | ❌  |     ✅     |  ✅   |
+| Feature                                            | UI  | UserScript |
+| -------------------------------------------------- | :-: | :--------: |
+| Selector types and flags                           | ✅  |     ✅     |
+| `getText`, `getTextAll`, `getImage`, `getImageAll` | ❌  |     ✅     |
+| `querySelectorDeep`                                | ❌  |     ✅     |
+| `clearActivity()`                                  | ❌  |     ✅     |
 
 > [!NOTE]
 > The UI Method only needs the [Selectors](#selectors) and [Selector Flags](#selector-flags) sections. You can skip the rest.
@@ -110,7 +110,7 @@ Selectors can be extended with flags to control which parts of a matched element
 These flags are appended directly to any selector string and are stripped before the selector is passed to the DOM query engine.
 
 > [!NOTE]
-> **Where this works:** the UI Method (selector fields), and the helper functions in the UserScript and Build methods.
+> **Where this works:** the UI Method (selector fields), and the helper functions in the UserScript method.
 
 ### `[ignore="selector"]`
 
@@ -189,7 +189,7 @@ All flags can be combined in any order. Execution order is always: `[parent]` �
 ## Helper Functions
 
 > [!NOTE]
-> **Where this works:** [UserScript Method](UserScript-Method) and [Build Method](Build-Method). The [UI Method](UI-Method) does not use helper functions, but the selector and flag syntax is the same.
+> **Where this works:** [UserScript Method](UserScript-Method). The [UI Method](UI-Method) does not use helper functions, but the selector and flag syntax is the same.
 
 `getText`, `getTextAll`, `getImage` and `getImageAll` support all selector types listed in [Selectors](#selectors) and all [Selector Flags](#selector-flags).
 
@@ -199,16 +199,6 @@ How you use them depends on the method:
 // UserScript Method: assign to the required variables
 let title = getText(".track-title[ignore='.feat']");
 let image = getImage(".album-art");
-```
-
-```js
-// Build Method: return them from fn
-fn: async function () {
-  return {
-    title: getText(".track-title[ignore='.feat']"),
-    image: getImage(".album-art"),
-  };
-},
 ```
 
 ### `getText(selector, options?)`
@@ -281,7 +271,7 @@ querySelectorDeep(".menu-item", document, true);
 ## Common Behaviors
 
 > [!NOTE]
-> **Where this works:** [UserScript Method](UserScript-Method) and [Build Method](Build-Method). The behavior is the same in both, but the syntax differs.
+> **Where this works:** [UserScript Method](UserScript-Method).
 
 ### Hiding the Artist Field
 
@@ -290,11 +280,6 @@ If a site does not have an artist (e.g., a radio station or a podcast), set `art
 ```js
 // UserScript Method
 let artist = "-1";
-```
-
-```js
-// Build Method
-return { title: getText(".track-title"), artist: "-1", source: "My Radio" };
 ```
 
 > [!NOTE]
@@ -314,20 +299,10 @@ if (!document.querySelector(".player--active")) {
 }
 ```
 
-```js
-// Build Method: received as an fn parameter, return its result
-fn: async function ({ clearActivity }) {
-  if (!document.querySelector(".player--active")) {
-    return clearActivity();
-  }
-  // ...
-},
-```
-
 What each outcome means:
 
-| Situation                        | UserScript                    | Build                      | Discord status                          |
-| -------------------------------- | ----------------------------- | -------------------------- | --------------------------------------- |
-| Playback stopped / ad playing    | `clearActivity(); return;`    | `return clearActivity()`   | Removed immediately                     |
-| DOM not ready yet, still loading | `return`                      | `return null` / `return`   | Current status kept, retried next cycle |
-| Data is available                | assign the required variables | `return { title, artist }` | Updated                                 |
+| Situation                        | UserScript                    | Discord status                          |
+| -------------------------------- | ----------------------------- | --------------------------------------- |
+| Playback stopped / ad playing    | `clearActivity(); return;`    | Removed immediately                     |
+| DOM not ready yet, still loading | `return`                      | Current status kept, retried next cycle |
+| Data is available                | assign the required variables | Updated                                 |

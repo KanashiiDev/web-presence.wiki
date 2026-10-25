@@ -1,7 +1,5 @@
 This guide explains how to add support for a website by creating an **activity**: a set of rules that extracts song information (title, artist, album art, duration) from the page and displays it on Discord.
 
-> In code, an activity is called a **parser**, and a script written in the Script Manager is a **UserScript activity**. All of these are the same thing from the user's point of view.
-
 ---
 
 ## Which Method Should You Choose?
@@ -10,7 +8,6 @@ This guide explains how to add support for a website by creating an **activity**
 | ----------------------------------- | -------------- | ---------------------------------------------------------------------------------- |
 | **[UI Method](UI-Method)**          | No             | If you want a quick setup and point-and-click configuration is enough for the site |
 | **[UserScript](UserScript-Method)** | Yes (JS)       | If you know JavaScript and the UI Method isn't enough for the site                 |
-| **[Build Method](Build-Method)**    | Yes (JS)       | If you're a developer and want to add a built-in website                           |
 
 Not sure where to start? Read the two sections below first, then pick a method. Having trouble? Check the [FAQ](FAQ#adding-a-website).
 
@@ -49,11 +46,6 @@ You can target multiple domains with a single activity:
 ```
 // In UI and UserScript methods
 site.com, app.site.com
-```
-
-```js
-// Only in Build Method
-domain: ["site.com", "app.site.com"];
 ```
 
 ---

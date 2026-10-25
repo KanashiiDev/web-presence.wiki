@@ -16,7 +16,6 @@
 - [Adding a New Website](Adding-a-New-Website)
 - [UI Method](UI-Method)
 - [UserScript Method](UserScript-Method)
-- [Build Method](Build-Method)
 - [Selectors and Helpers](Selectors-and-Helpers)
 
 **Development**
